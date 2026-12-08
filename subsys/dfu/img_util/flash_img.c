@@ -202,6 +202,7 @@ int flash_img_init_id(struct flash_img_context *ctx, uint8_t area_id)
 	int rc;
 	const struct device *flash_dev;
 #if defined(CONFIG_MCUBOOT_BOOTUTIL_LIB_FOR_SWAP_USING_OFFSET)
+//CHECK HERE
 #if CONFIG_IMG_CUSTOM_SECTOR_SIZE == 0
 	uint32_t sector_count = SWAP_USING_OFFSET_SECTOR_UPDATE_BEGIN;
 #endif
@@ -220,6 +221,33 @@ int flash_img_init_id(struct flash_img_context *ctx, uint8_t area_id)
 	/* Query size of first sector in flash for upgrade slot, so it can be erased, and begin
 	 * upload started at the second sector
 	 */
+//TODO: put this behind Kconfig for mcuboot so it is excluded from main app
+	if (area_id == PARTITION_ID(slot0_partition) ||
+#if PARTITION_EXISTS(slot2_partition)
+	   area_id == PARTITION_ID(slot2_partition ||
+#endif
+#if PARTITION_EXISTS(slot4_partition)
+	   area_id == PARTITION_ID(slot4_partition ||
+#endif
+#if PARTITION_EXISTS(slot6_partition)
+	   area_id == PARTITION_ID(slot6_partition ||
+#endif
+#if PARTITION_EXISTS(slot8_partition)
+	   area_id == PARTITION_ID(slot8_partition ||
+#endif
+#if PARTITION_EXISTS(slot10_partition)
+	   area_id == PARTITION_ID(slot10_partition ||
+#endif
+#if PARTITION_EXISTS(slot12_partition)
+	   area_id == PARTITION_ID(slot12_partition ||
+#endif
+#if PARTITION_EXISTS(slot14_partition)
+	   area_id == PARTITION_ID(slot14_partition ||
+#endif
+	   0} {
+               goto done;
+       }
+
 #if CONFIG_IMG_CUSTOM_SECTOR_SIZE == 0
 	rc = flash_area_sectors((const struct flash_area *)ctx->flash_area, &sector_count,
 				&sector_data);

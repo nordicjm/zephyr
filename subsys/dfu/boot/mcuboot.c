@@ -224,6 +224,32 @@ size_t boot_get_image_start_offset(uint8_t area_id)
 	size_t off = 0;
 	int image = IMAGE_INDEX_INVALID;
 
+	if (area_id == PARTITION_ID(slot0_partition) ||
+#if PARTITION_EXISTS(slot2_partition)
+	    area_id == PARTITION_ID(slot2_partition ||
+#endif
+#if PARTITION_EXISTS(slot4_partition)
+	    area_id == PARTITION_ID(slot4_partition ||
+#endif
+#if PARTITION_EXISTS(slot6_partition)
+	    area_id == PARTITION_ID(slot6_partition ||
+#endif
+#if PARTITION_EXISTS(slot8_partition)
+	    area_id == PARTITION_ID(slot8_partition ||
+#endif
+#if PARTITION_EXISTS(slot10_partition)
+	    area_id == PARTITION_ID(slot10_partition ||
+#endif
+#if PARTITION_EXISTS(slot12_partition)
+	    area_id == PARTITION_ID(slot12_partition ||
+#endif
+#if PARTITION_EXISTS(slot14_partition)
+	    area_id == PARTITION_ID(slot14_partition ||
+#endif
+	    0} {
+		goto done;
+	}
+
 	if (area_id == PARTITION_ID(slot1_partition)) {
 		image = IMAGE_INDEX_0;
 #if PARTITION_EXISTS(slot3_partition)
@@ -254,7 +280,6 @@ size_t boot_get_image_start_offset(uint8_t area_id)
 	} else if (area_id == PARTITION_ID(slot15_partition)) {
 		image = IMAGE_INDEX_7;
 #endif
-
 	}
 
 	if (image != IMAGE_INDEX_INVALID) {
