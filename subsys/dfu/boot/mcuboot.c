@@ -218,7 +218,7 @@ uint8_t boot_fetch_active_slot(void)
 	* CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT
 	*/
 
-#if defined(CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_USING_OFFSET)
+#if defined(CONFIG_MCUBOOT_BOOTUTIL_LIB_FOR_SWAP_USING_OFFSET)
 size_t boot_get_image_start_offset(uint8_t area_id)
 {
 	size_t off = 0;
@@ -299,7 +299,7 @@ done:
 	LOG_DBG("Start offset for area %u: 0x%x", area_id, off);
 	return off;
 }
-#endif /* CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_USING_OFFSET */
+#endif /* CONFIG_MCUBOOT_BOOTUTIL_LIB_FOR_SWAP_USING_OFFSET */
 
 static int boot_read_v1_header(uint8_t area_id,
 			       struct mcuboot_v1_raw_header *v1_raw)
