@@ -201,11 +201,10 @@ int flash_img_init_id(struct flash_img_context *ctx, uint8_t area_id)
 	int rc;
 	const struct device *flash_dev;
 #if defined(CONFIG_MCUBOOT_BOOTUTIL_LIB_FOR_SWAP_USING_OFFSET)
-//CHECK HERE
 #if CONFIG_IMG_CUSTOM_SECTOR_SIZE == 0
 	uint32_t sector_count = SWAP_USING_OFFSET_SECTOR_UPDATE_BEGIN;
 #endif
-	struct flash_sector sector_data;
+	struct flash_sector sector_data = { 0 };
 #endif
 
 	rc = flash_area_open(area_id,
@@ -217,37 +216,38 @@ int flash_img_init_id(struct flash_img_context *ctx, uint8_t area_id)
 	flash_dev = flash_area_get_device(ctx->flash_area);
 
 #if defined(CONFIG_MCUBOOT_BOOTUTIL_LIB_FOR_SWAP_USING_OFFSET)
+#if defined(CONFIG_IMG_ALLOW_SWAP_USING_OFFSET_PRIMARY_UPLOAD)
+	if (area_id == PARTITION_ID(slot0_partition) ||
+#if PARTITION_EXISTS(slot2_partition)
+	   area_id == PARTITION_ID(slot2_partition) ||
+#endif
+#if PARTITION_EXISTS(slot4_partition)
+	   area_id == PARTITION_ID(slot4_partition) ||
+#endif
+#if PARTITION_EXISTS(slot6_partition)
+	   area_id == PARTITION_ID(slot6_partition) ||
+#endif
+#if PARTITION_EXISTS(slot8_partition)
+	   area_id == PARTITION_ID(slot8_partition) ||
+#endif
+#if PARTITION_EXISTS(slot10_partition)
+	   area_id == PARTITION_ID(slot10_partition) ||
+#endif
+#if PARTITION_EXISTS(slot12_partition)
+	   area_id == PARTITION_ID(slot12_partition) ||
+#endif
+#if PARTITION_EXISTS(slot14_partition)
+	   area_id == PARTITION_ID(slot14_partition) ||
+#endif
+	   0) {
+               goto skip_secondary_slot_check;
+       }
+#endif
+
+#if CONFIG_IMG_CUSTOM_SECTOR_SIZE == 0
 	/* Query size of first sector in flash for upgrade slot, so it can be erased, and begin
 	 * upload started at the second sector
 	 */
-//TODO: put this behind Kconfig for mcuboot so it is excluded from main app
-	if (area_id == PARTITION_ID(slot0_partition) ||
-#if PARTITION_EXISTS(slot2_partition)
-	   area_id == PARTITION_ID(slot2_partition ||
-#endif
-#if PARTITION_EXISTS(slot4_partition)
-	   area_id == PARTITION_ID(slot4_partition ||
-#endif
-#if PARTITION_EXISTS(slot6_partition)
-	   area_id == PARTITION_ID(slot6_partition ||
-#endif
-#if PARTITION_EXISTS(slot8_partition)
-	   area_id == PARTITION_ID(slot8_partition ||
-#endif
-#if PARTITION_EXISTS(slot10_partition)
-	   area_id == PARTITION_ID(slot10_partition ||
-#endif
-#if PARTITION_EXISTS(slot12_partition)
-	   area_id == PARTITION_ID(slot12_partition ||
-#endif
-#if PARTITION_EXISTS(slot14_partition)
-	   area_id == PARTITION_ID(slot14_partition ||
-#endif
-	   0} {
-               goto done;
-       }
-
-#if CONFIG_IMG_CUSTOM_SECTOR_SIZE == 0
 	rc = flash_area_sectors((const struct flash_area *)ctx->flash_area, &sector_count,
 				&sector_data);
 
@@ -279,6 +279,9 @@ int flash_img_init_id(struct flash_img_context *ctx, uint8_t area_id)
 		}
 	}
 
+#if defined(CONFIG_IMG_ALLOW_SWAP_USING_OFFSET_PRIMARY_UPLOAD)
+skip_secondary_slot_check:
+#endif
 	return stream_flash_init(&ctx->stream, flash_dev, ctx->buf, CONFIG_IMG_BLOCK_BUF_SIZE,
 				 (ctx->flash_area->fa_off + sector_data.fs_size),
 				 (ctx->flash_area->fa_size - sector_data.fs_size), NULL);
