@@ -175,7 +175,7 @@ CBOR data of successful response:
     {
         (str)"tasks" : {
             (str)<task_name> : {
-                (str)"prio"         : (uint)
+                (str)"prio"         : (uint) or (int)
                 (str)"tid"          : (uint)
                 (str)"state"        : (uint)
                 (str)"stkuse"       : (uint)
@@ -220,7 +220,9 @@ where:
     +------------------+-------------------------------------------------------------------------+
     | <task_name>      | string identifying task.                                                |
     +------------------+-------------------------------------------------------------------------+
-    | "prio"           | task priority.                                                          |
+    | "prio"           | task priority. This is a signed integer if                              |
+    |                  | :kconfig:option:`CONFIG_MCUMGR_GRP_OS_TASKSTAT_SIGNED_PRIORITY` is      |
+    |                  | enabled, otherwise is an unsigned integer.                              |
     +------------------+-------------------------------------------------------------------------+
     | "tid"            | numeric task ID.                                                        |
     +------------------+-------------------------------------------------------------------------+
@@ -573,7 +575,7 @@ following map may be sent to force a reset:
 .. code-block:: none
 
     {
-        (opt)"force"       : (int)
+        (opt)"force"       : (bool)
         (opt)"boot_mode"   : (uint)
     }
 
@@ -583,7 +585,7 @@ where:
     :align: center
 
     +-----------------------+-----------------------------------------------------------------+
-    | "force"               | Force reset if value > 0, optional if 0.                        |
+    | "force"               | Force reset if true.                                            |
     +-----------------------+-----------------------------------------------------------------+
     | "boot_mode"           | Specifies boot mode for image or application mode/selection,    |
     |                       | requires :kconfig:option:`CONFIG_MCUMGR_GRP_OS_RESET_BOOT_MODE` |

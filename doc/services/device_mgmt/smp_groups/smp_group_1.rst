@@ -569,7 +569,8 @@ CBOR data of successful response:
                 (str)"slots" : [
                     {
                         (str)"slot"                 : (uint)
-                        (str)"size"                 : (uint)
+                        (str,opt)"rc"               : (int)
+                        (str,opt)"size"             : (uint)
                         (str,opt)"upload_image_id"  : (uint)
                     }
                     ...
@@ -614,7 +615,10 @@ where:
     | "slot"            | the slot inside the image being enumerated (note: this will be 0 or 1, it is the slot of   |
     |                   | the image not the physical slot number).                                                   |
     +-------------------+--------------------------------------------------------------------------------------------+
-    | "size"            | the size of the slot.                                                                      |
+    | "rc" (inside of   | the error returned from :c:func:`flash_area_open` when attempting to open the slot, only   |
+    | ``slots`` parent) | present if the slot did not open successfully.                                             |
+    +-------------------+--------------------------------------------------------------------------------------------+
+    | "size"            | the size of the slot, only present if the slot was opened successfully.                    |
     +-------------------+--------------------------------------------------------------------------------------------+
     | "upload_image_id" | optional field (only present if :kconfig:option:`CONFIG_MCUMGR_GRP_IMG_DIRECT_UPLOAD` is   |
     |                   | enabled to allow direct image uploads) which specifies the image ID that can be used by    |
